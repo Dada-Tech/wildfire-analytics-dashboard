@@ -1,7 +1,7 @@
 # Wildfires - Past and Present Insights
 
 ## Project Overview:
-This project leverages wildfire data to story-tell.
+This project leverages wildfire data to tell a story.
 Its core aim is to deliver valuable insights by analyzing both historical and ongoing wildfire incidents.
 In the era of climate change, there's a growing urgency to monitor and comprehend these occurrences and their wide range of causes, including human error.
 
@@ -37,7 +37,7 @@ Ensuring the accuracy and currency of this project remained imperative throughou
 6. Data Warehouse: BigQuery
 7. Data transformations & Model building: DBT Cloud
 8. Reporting & Visualization
-9. Deploy Mage Pipeline to Google Cloud runner
+9. Deploy Mage Pipeline to Google Cloud Run
 
 ## Tools:
 1. **Infrastructure Setup:** Terraform to build Cloud Storage and BigQuery resources.
@@ -49,7 +49,7 @@ Ensuring the accuracy and currency of this project remained imperative throughou
 
 4. **Orchestration:** using Mage to orchestrate the ETL pipeline. Running daily for active Wildfires only
 5. **Containerization & Deployment:** Dockerized the ETL pipeline for scalability
-6. **Data Warehouse:** Use DBT perform consistent and stable transformations to build a historical fact table
+6. **Data Warehouse:** Use DBT to perform consistent and stable transformations to build a historical fact table
 7. **Visualization:** I made a Looker Studio Historical Fires Report
 8. **Automation:** using Mage, and DBT to enforce data freshness
 9. **Deployment:** Deployed Pipeline to the cloud with tight security
@@ -99,15 +99,15 @@ This will be inner-joined with the main table to provide detailed wildfire locat
 ![fire-number-data-dictionary.png](readme_images%2Ffire-number-data-dictionary.png)
 
 #### Active: Wildfires Stage of Control
-Built a table from the stage of control described below to increase interpretability if the data.
+Built a table from the stage of control described below to make the data easier to interpret.
 ![active-wildfires-data-dictionary.png](readme_images%2Factive-wildfires-data-dictionary.png)
 
 ## Visualization
 Using LookerStudio to have an interactive dashboard with the following filters.
 * ##### Historic fires by year
-  * A lot of fires happen each year. which means too many data points to interpret a single graph
+  * A lot of fires happen each year, which means too many data points to interpret a single graph
 * ##### Historic fires by class size of fire
-  * Users would be further break down historic fires
+  * Users can break down historic fires further by size
 * ##### Active fires by min hectares
   * Users might want to filter out smaller fires
 * ##### Active fires by stage of control
@@ -117,13 +117,13 @@ Using LookerStudio to have an interactive dashboard with the following filters.
 ## 0. Preparation
 clone the project
 ```
-giit clone git@github.com:Dada-Tech/wildfires-pipeline.git
+git clone https://github.com/Dada-Tech/wildfire-analytics-dashboard.git
 ```
 ## 1. Google Cloud
 * Create an account
 * Generate Credentials for service account
   * Roles: BigQuery Admin, Storage Admin, Storage Object Admin, Actions Viewer 
-* Save the key to the /keys, it will be referenced later
+* Save the key in the `keys` folder, which git ignores. Then update its file name in `variables.tf` and `magic-zoomcamp/io_config.yaml`
 
 ## 2. Dev Environment
 * **gcloud** for CLI operations
@@ -135,14 +135,19 @@ Variables are stored and used from previous steps here in the ```variables.tf```
 * credentials: Service account json credentials
 * project: GCP project name
 * bucket_name: GCS bucket name
-* BQ_DATASET: BQ dataset name
+* HISTORIC and ACTIVE: names used for the two buckets and datasets
 * region: GCP data region
 
 ## 4. Mage
 A simple Dockerfile is used to build a mage container.
-Ensure your key is saved to ./keys because that will be a local volume mount
+The project folder is mounted into the container, so Mage can read your key from `./keys`.
 
-```docker compose up -d```
+Copy the example settings, then start Mage and Postgres:
+```
+cp dev.env .env
+docker compose up -d
+```
+Mage runs at http://localhost:6789.
 
 ## 5. DBT
 * Create a dbt account for Cloud use
@@ -150,4 +155,4 @@ Ensure your key is saved to ./keys because that will be a local volume mount
 * Automate via Job creation or CI/CD
 
 ## 6. Deployment
-* Deploy the pipelines in Mage to Google Cloud Runner using Terraform [as shown in this guide](https://docs.mage.ai/production/deploying-to-cloud/gcp/setup).
+* Deploy the pipelines in Mage to Google Cloud Run using Terraform [as shown in this guide](https://docs.mage.ai/production/deploying-to-cloud/gcp/setup).

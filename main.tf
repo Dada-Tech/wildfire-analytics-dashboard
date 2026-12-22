@@ -40,13 +40,13 @@ resource "google_storage_bucket" "wf_historic" {
   }
 }
 
-# GCB: Historic
+# GCB: Active
 resource "google_storage_bucket" "wf_active" {
   name          = "${local.bucket_name}_${var.ACTIVE}_bucket" # has to be globally unique
   location      = var.region
   force_destroy = true
 
-  # delete in 3 days
+  # delete in 55 days
   lifecycle_rule {
     condition {
       age = 55 # days

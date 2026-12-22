@@ -48,7 +48,6 @@ variable "database_password" {
   type        = string
   description = "The password of the Postgres database."
   sensitive   = true
-  default     = "magepassword"
 }
 
 variable "docker_image" {
